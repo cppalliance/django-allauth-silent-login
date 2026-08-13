@@ -111,7 +111,13 @@ def test_interactive_error_page_still_visible(client, db, hint):
     resp = client.get(
         "/accounts/oidc/acme/login/callback/?error=login_required&state=stateid1"
     )
-    assert resp.status_code == 401  # the visible authentication-error page
+    # The visible authentication-error page is rendered (allauth < 65.4
+    # serves it with status 200, newer versions with 401 -- either way, it
+    # is a rendered page, not a quiet redirect).
+    assert resp.status_code in (200, 401)
+    assert "socialaccount/authentication_error.html" in [
+        t.name for t in resp.templates
+    ]
 
 
 def test_interactive_login_has_no_prompt_none(client, db, hint):
