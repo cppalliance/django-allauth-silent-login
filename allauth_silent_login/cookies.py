@@ -32,3 +32,8 @@ def set_failure_cookie(request: HttpRequest, response: HttpResponse) -> None:
         httponly=True,
         samesite="Lax",
     )
+
+
+def delete_failure_cookie(response: HttpResponse) -> None:
+    """A successful login renders any recorded failure stale."""
+    response.delete_cookie(conf.failure_cookie_name(), samesite="Lax")

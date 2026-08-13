@@ -201,6 +201,10 @@ and still show the normal error page on failure.
 - Logout at an **RP** writes the failure cookie with the current hint
   value, so the user stays logged out there until they log in at the IdP
   again (or click the RP's sign-in button).
+- Any successful login at an **RP** deletes its failure cookie: a
+  success renders the recorded failure stale, and keeping it would
+  wrongly suppress a future silent login (e.g. after the RP session
+  expires while the IdP session is still alive).
 
 ## Limitations
 
@@ -214,6 +218,11 @@ and still show the normal error page on failure.
   case the visitor may see allauth's error page once.
 - IdP-initiated single logout (terminating RP sessions when the user logs
   out of the IdP) is not part of this package.
+- If the RP serves anonymous traffic through a full-page cache or CDN,
+  cached pages bypass Django entirely, so silent login simply does not
+  trigger on cache hits. The redirect responses themselves carry
+  ``Set-Cookie`` and ``Vary: Cookie`` (via Django's session middleware)
+  and will not be cached by a well-behaved cache.
 
 ## Running the tests
 

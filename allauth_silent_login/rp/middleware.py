@@ -15,7 +15,7 @@ import logging
 from django.core.exceptions import MiddlewareNotUsed
 
 from .. import conf, cookies
-from ..signals import RP_LOGGED_OUT_FLAG
+from ..signals import RP_LOGGED_IN_FLAG, RP_LOGGED_OUT_FLAG
 
 
 logger = logging.getLogger(__name__)
@@ -41,6 +41,10 @@ class SilentLoginMiddleware:
             request, ATTEMPT_FAILED_FLAG, False
         ):
             cookies.set_failure_cookie(request, response)
+        elif getattr(request, RP_LOGGED_IN_FLAG, False) and cookies.get_failure(
+            request
+        ):
+            cookies.delete_failure_cookie(response)
         return response
 
     def _should_attempt(self, request) -> bool:

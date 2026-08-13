@@ -16,12 +16,10 @@ Enable by setting ``SILENT_LOGIN_HINT_COOKIE_DOMAIN`` and adding this
 middleware after ``AuthenticationMiddleware``.
 """
 
-import time
-
 from django.core.exceptions import MiddlewareNotUsed
 
 from .. import conf
-from ..signals import IDP_LOGIN_AT_SESSION_KEY
+from ..signals import IDP_LOGIN_AT_SESSION_KEY, now_stamp
 
 
 class LoginHintCookieMiddleware:
@@ -45,7 +43,7 @@ class LoginHintCookieMiddleware:
             if login_at is None:
                 # Session predates this package; treat "now" as the login
                 # timestamp.
-                login_at = str(int(time.time()))
+                login_at = now_stamp()
                 session[IDP_LOGIN_AT_SESSION_KEY] = login_at
             if request.COOKIES.get(name) != login_at:
                 response.set_cookie(

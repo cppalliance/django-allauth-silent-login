@@ -124,6 +124,20 @@ def test_interactive_login_has_no_prompt_none(client, db, hint):
     assert not state.get("silent")
 
 
+def test_login_clears_stale_failure_cookie(client, user, hint):
+    """An interactive login makes a recorded failure stale; without
+    clearing it, a later silent login (e.g. after this session expires)
+    would be wrongly suppressed."""
+    client.cookies[FAILURE_COOKIE] = HINT_VALUE
+    resp = client.post(
+        "/accounts/login/", {"login": "john", "password": "secret"}
+    )
+    assert resp.status_code == 302
+    morsel = resp.cookies[FAILURE_COOKIE]
+    assert morsel.value == ""
+    assert morsel["max-age"] == 0
+
+
 def test_rp_logout_writes_failure_cookie(client, user, hint):
     client.force_login(user)
     resp = client.post("/accounts/logout/")
